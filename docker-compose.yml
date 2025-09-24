@@ -1,0 +1,21 @@
+services:
+  postgres:
+    container_name: simkuliah-db
+    image: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mirza
+      POSTGRES_PASSWORD: mirza
+      POSTGRES_DB: simkuliah
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend
+
+volumes:
+  postgres_data:
+
+networks:
+  backend:

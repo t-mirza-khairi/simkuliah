@@ -1,0 +1,63 @@
+package com.absensi.simkuliahbackend.model.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.DayOfWeek;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+@Builder
+public class Schedule extends BaseEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @Column(nullable = false)
+    private DayOfWeek dayOfWeek;
+
+    @Column(nullable = false)
+    private LocalDateTime startTime;
+
+    @Column(nullable = false)
+    private LocalDateTime endTime;
+
+    @Column(nullable = false)
+    private double classroomLocationLat;
+
+    @Column(nullable = false)
+    private double classroomLocationLon;
+
+    @Column(nullable = false)
+    private int locationRadiusMeters;
+
+    @Column(nullable = false)
+    private int lateToleranceMinutes;
+
+    @ManyToOne
+    @JoinColumn(name = "course_class_id")
+    private CourseClass courseClass;
+
+
+    @OneToMany(mappedBy = "schedule")
+    private List<AttendanceSession> attendanceSessions;
+
+}

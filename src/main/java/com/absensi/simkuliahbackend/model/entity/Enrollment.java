@@ -1,0 +1,43 @@
+package com.absensi.simkuliahbackend.model.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapsId;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.springframework.data.annotation.CreatedDate;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@Entity
+public class Enrollment {
+
+    @EmbeddedId
+    private EnrollmentId id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId("studentId")
+    @JoinColumn(name = "student_id")
+    private User student;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId("courseClassId")
+    @JoinColumn(name = "course_class_id")
+    private CourseClass courseClass;
+
+    @CreatedDate
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime enrollmentDate;
+}
