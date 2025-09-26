@@ -24,6 +24,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -61,9 +62,17 @@ public class User extends BaseEntity implements UserDetails {
 
     private boolean isTemporaryPassword;
 
-    private String otpCode;
+    @Column(unique = true)
+    private String activationToken;
 
-    private Timestamp otpExpiresAt;
+    private LocalDateTime activationTokenExpiresAt;
+
+    @Column(unique = true)
+    private String passwordResetToken;
+
+    private LocalDateTime passwordResetTokenExpiresAt;
+
+    private LocalDateTime deletedAt;
 
     @OneToMany(mappedBy = "lecturer")
     private List<CourseClass> courseClass;
