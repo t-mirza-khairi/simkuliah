@@ -15,6 +15,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -41,6 +42,8 @@ public class Course extends BaseEntity {
 
     @Column(nullable = false)
     private short credits;
+
+    private LocalDateTime deletedAt;
 
     @OneToMany(mappedBy = "course")
     private List<CourseClass> courseClass;
