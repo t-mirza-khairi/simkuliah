@@ -38,7 +38,7 @@ public class JwtService {
         return Jwts.builder()
             .signWith(key)
             .expiration(Date.from(expirationTime))
-            .subject(user.getId().toString())
+            .subject(user.getIdentifierNumber().toString())
             .issuedAt(Date.from(now))
             .claims(Map.of(
                 "identifierNumber", user.getIdentifierNumber(),

@@ -1,5 +1,6 @@
 package com.absensi.simkuliahbackend.security.config;
 
+import com.absensi.simkuliahbackend.model.enums.UserRoles;
 import com.absensi.simkuliahbackend.security.filter.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -25,7 +26,10 @@ public class SecurityConfig {
             .authorizeHttpRequests(authorize -> authorize
                 .requestMatchers(
                     "/api/v1/auth/**"
-                ).permitAll().anyRequest().authenticated()
+                ).permitAll()
+                .requestMatchers("/api/v1/management/**").hasAnyAuthority(UserRoles.ADMIN.name())
+                .anyRequest()
+                .authenticated()
             )
             .authenticationProvider(authenticationProvider)
             .sessionManagement(sesssion -> sesssion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
