@@ -13,6 +13,21 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+  mail:
+    host: localhost
+    port: 1025
+    username: mirza
+    password: mirza
+    properties:
+      mail:
+        smtp:
+          trust: "*"
+        auth: true
+        starttls:
+          enabled: true
+        connectiontimeout: 5000
+        timeout: 3000
+        writetimeout: 5000
 
 simkuliah:
   cors:
@@ -21,7 +36,19 @@ simkuliah:
     secret-key: 68MgtfdqHq58HejVmW0s/eAg5fLgYzF3gnS2V7PobQvE0SEm2hVJN2JWe5/ljJ18Id8UtkvVvigIVz+W+yQ0aQ==
     jwt-expiration: 86400000
     refresh-expiration: 604800000
-
+  email:
+    application-name: simkuliah
+    application-url: http://localhost:8080
+    support-email: simkuliah-support@ac.id
+    sender-address: noreply@ac.id
+  initial-user:
+    fullname: admin
+    email: admin@gmail.com
+    identifiernumber: 12345678910
+    password: password123
+    phonenumber: 0832403252
+  auth:
+    redirect-url: http://localhost:3000/auth/callback
 logging:
   level:
     root: info

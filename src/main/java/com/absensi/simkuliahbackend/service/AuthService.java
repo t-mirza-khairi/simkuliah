@@ -1,5 +1,6 @@
 package com.absensi.simkuliahbackend.service;
 
+import com.absensi.simkuliahbackend.config.properties.AuthProperties;
 import com.absensi.simkuliahbackend.error.enums.ErrorCode;
 import com.absensi.simkuliahbackend.error.exception.ApiException;
 import com.absensi.simkuliahbackend.model.entity.User;
@@ -8,6 +9,7 @@ import com.absensi.simkuliahbackend.model.request.RefreshTokenRequest;
 import com.absensi.simkuliahbackend.model.response.ApiResponse;
 import com.absensi.simkuliahbackend.model.response.AuthResponse;
 import com.absensi.simkuliahbackend.repository.RefreshTokenRepository;
+import com.absensi.simkuliahbackend.repository.UserRepository;
 import com.absensi.simkuliahbackend.security.util.JwtService;
 import com.absensi.simkuliahbackend.service.factory.RefreshTokenFactory;
 import com.absensi.simkuliahbackend.service.util.SecureUtil;
@@ -18,6 +20,10 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.servlet.view.RedirectView;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -28,6 +34,8 @@ public class AuthService {
     private final RefreshTokenFactory refreshTokenFactory;
     private final RefreshTokenRepository refreshTokenRepository;
     private final RefreshTokenValidator refreshTokenValidator;
+    private final UserRepository userRepository;
+    private final AuthProperties authProperties;
 
     @Transactional
     public ApiResponse<AuthResponse> login(LoginRequest request) {
@@ -74,5 +82,37 @@ public class AuthService {
                 .refreshToken(newRawRefreshToken)
                 .build())
             .build();
+    }
+
+    @Transactional
+    public RedirectView activationUser(String token) {
+        var user = userRepository.findByActivationToken(token)
+            .orElseThrow(() -> new ApiException(ErrorCode.AUTH_INVALID_ACTIVATION_TOKEN));
+
+        if (user.isActive()) {
+            throw new ApiException(ErrorCode.AUTH_USER_ALREADY_ACTIVATED);
+        }
+
+        user.setActive(true);
+        userRepository.save(user);
+
+        var authentication = new UsernamePasswordAuthenticationToken(
+            user,
+            null,
+            user.getAuthorities()
+        );
+
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        var accessToken = jwtService.generateToken(user);
+        var rawSelectorVerifierToken = refreshTokenFactory.createAndPersistRefreshToken(user);
+
+        var targetUrl = UriComponentsBuilder.fromUriString(authProperties.redirectUrl())
+            .queryParam("accessToken", accessToken)
+            .queryParam("refreshToken", rawSelectorVerifierToken)
+            .build()
+            .toUriString();
+
+        return new RedirectView(targetUrl);
     }
 }

@@ -23,6 +23,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.math.BigInteger;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -42,6 +43,7 @@ public class User extends BaseEntity implements UserDetails {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Column(nullable = false)
     private String fullName;
 
     @Column(unique = true, nullable = false)
@@ -53,6 +55,9 @@ public class User extends BaseEntity implements UserDetails {
 
     @Column(nullable = false, unique = true)
     private String identifierNumber;
+
+    @Column(nullable = false, unique = true)
+    private BigInteger phoneNumber;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -99,6 +104,6 @@ public class User extends BaseEntity implements UserDetails {
 
     @Override
     public String getUsername() {
-        return this.email;
+        return this.identifierNumber;
     }
 }
