@@ -79,6 +79,9 @@ public class User extends BaseEntity implements UserDetails {
 
     private LocalDateTime deletedAt;
 
+    @OneToMany(mappedBy = "user")
+    private List<RefreshToken> refreshTokens;
+
     @OneToMany(mappedBy = "lecturer")
     private List<CourseClass> courseClass;
 

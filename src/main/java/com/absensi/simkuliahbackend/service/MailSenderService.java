@@ -31,6 +31,7 @@ public class MailSenderService {
     private final EmailProperties emailConfig;
 
     private static final String TEMPLATE_USER_VERIFICATION ="verification-user-template";
+    private static final String TEMPLATE_CHANGE_PASSWORD = "password-reset-template";
 
     @Builder
     public record EmailRequest(
@@ -55,6 +56,20 @@ public class MailSenderService {
             ))
             .build();
         sendTemplatedEmail(verificationRequest);
+    }
+
+    @Async("asyncTaskExecutor")
+    public void sendChangePassword(String recipientEmail, String changePasswordToken) throws MessagingException, UnsupportedEncodingException {
+        var changePasswordRequest = EmailRequest.builder()
+            .recipient(recipientEmail)
+            .templateName(TEMPLATE_CHANGE_PASSWORD)
+            .subject(EmailSubject.CHANGE_PASSWORD)
+            .variables(Map.of(
+                "appName", emailConfig.applicationName(),
+                "resetToken", changePasswordToken
+            ))
+            .build();
+        sendTemplatedEmail(changePasswordRequest);
     }
 
     private void sendTemplatedEmail(EmailRequest request) throws MessagingException, UnsupportedEncodingException {

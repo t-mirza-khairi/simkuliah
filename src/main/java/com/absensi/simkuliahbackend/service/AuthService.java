@@ -4,29 +4,38 @@ import com.absensi.simkuliahbackend.config.properties.AuthProperties;
 import com.absensi.simkuliahbackend.error.enums.ErrorCode;
 import com.absensi.simkuliahbackend.error.exception.ApiException;
 import com.absensi.simkuliahbackend.model.entity.User;
+import com.absensi.simkuliahbackend.model.request.ChangePasswordRequest;
 import com.absensi.simkuliahbackend.model.request.LoginRequest;
 import com.absensi.simkuliahbackend.model.request.RefreshTokenRequest;
+import com.absensi.simkuliahbackend.model.request.ResetPasswordRequest;
+import com.absensi.simkuliahbackend.model.request.VerifyOtpRequest;
 import com.absensi.simkuliahbackend.model.response.ApiResponse;
 import com.absensi.simkuliahbackend.model.response.AuthResponse;
+import com.absensi.simkuliahbackend.model.response.VerifyOtpResponse;
 import com.absensi.simkuliahbackend.repository.RefreshTokenRepository;
 import com.absensi.simkuliahbackend.repository.UserRepository;
 import com.absensi.simkuliahbackend.security.util.JwtService;
 import com.absensi.simkuliahbackend.service.factory.RefreshTokenFactory;
 import com.absensi.simkuliahbackend.service.util.SecureUtil;
 import com.absensi.simkuliahbackend.service.validator.RefreshTokenValidator;
+import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.view.RedirectView;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.util.UUID;
+import java.io.UnsupportedEncodingException;
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AuthService {
 
     private final AuthenticationManager authenticationManager;
@@ -36,6 +45,8 @@ public class AuthService {
     private final RefreshTokenValidator refreshTokenValidator;
     private final UserRepository userRepository;
     private final AuthProperties authProperties;
+    private final MailSenderService mailSenderService;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public ApiResponse<AuthResponse> login(LoginRequest request) {

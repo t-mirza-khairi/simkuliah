@@ -18,6 +18,14 @@ public class SecureUtil {
         return BASE_64_URL_ENCODER.encodeToString(randomBytes);
     }
 
+    public static String generateSecureOTP(){
+        return String.format("%06d", SECURE_RANDOM.nextInt(999999));
+    }
+
+    public static String generateSecureToken() {
+        return generateSecureRandomToken(32);
+    }
+
     public static String generateSelectorVerifierToken() {
         var selector = generateSecureRandomToken(16);
         var verifier = generateSecureRandomToken(32);
