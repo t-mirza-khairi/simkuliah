@@ -1,6 +1,7 @@
 package com.absensi.simkuliahbackend.controller.management;
 
 import com.absensi.simkuliahbackend.model.request.ManagementUserRequest;
+import com.absensi.simkuliahbackend.model.request.UpdateUserRequest;
 import com.absensi.simkuliahbackend.model.response.ApiResponse;
 import com.absensi.simkuliahbackend.model.response.ManagementUserResponse;
 import com.absensi.simkuliahbackend.model.response.PagedResponse;
@@ -15,17 +16,21 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.UnsupportedEncodingException;
+import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/management/user")
+@RequestMapping("/api/v1/admin/user")
 @PreAuthorize("hasAnyRole('ADMIN')")
 public class ManagementUserController {
 
@@ -44,9 +49,27 @@ public class ManagementUserController {
         produces = MediaType.APPLICATION_JSON_VALUE
     )
     public ResponseEntity<PagedResponse<ManagementUserResponse>> getAllUsers(
-        @PageableDefault(sort = "identifierNumber", direction = Sort.Direction.ASC) Pageable pageable
+        @PageableDefault(sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
     ){
         return ResponseEntity.ok(managementUserService.getAllUsers(pageable));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<ManagementUserResponse>> getUserById(@PathVariable UUID id){
+        return ResponseEntity.ok(managementUserService.getUserById(id));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<ManagementUserResponse>> updateUser(
+        @RequestBody @Valid UpdateUserRequest request,
+        @PathVariable UUID id
+    ){
+        return ResponseEntity.ok(managementUserService.updateUser(request, id));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse> deleteUser(@PathVariable UUID id){
+        return ResponseEntity.ok(managementUserService.deleteUser(id));
     }
 }
 

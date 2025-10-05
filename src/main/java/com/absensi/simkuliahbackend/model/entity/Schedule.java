@@ -8,6 +8,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -25,6 +27,9 @@ import java.util.UUID;
 @NoArgsConstructor
 @Entity
 @Builder
+@Table(name = "schedules", uniqueConstraints = {
+    @UniqueConstraint(columnNames = {"course_class_id", "dayOfWeek", "startTime", "endTime"})
+})
 public class Schedule extends BaseEntity {
 
     @Id

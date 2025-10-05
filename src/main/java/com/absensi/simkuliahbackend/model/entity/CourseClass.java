@@ -52,4 +52,5 @@ CourseClass extends BaseEntity {
 
     @OneToMany(mappedBy = "courseClass")
     private List<Schedule> schedules;
+
 }
