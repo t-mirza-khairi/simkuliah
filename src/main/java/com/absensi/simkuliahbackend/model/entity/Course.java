@@ -41,7 +41,7 @@ public class Course extends BaseEntity {
     private String description;
 
     @Column(nullable = false)
-    private short credits;
+    private Short credits;
 
     private LocalDateTime deletedAt;
 

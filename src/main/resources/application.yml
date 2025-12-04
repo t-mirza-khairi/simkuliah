@@ -13,6 +13,21 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  quartz:
+    job-store-type: jdbc
+    jdbc:
+      initialize-schema: always
+    properties:
+      org.quartz.scheduler.instanceId: AUTO
+      org.quartz.threadPool.threadCount: 5
+      org.quartz.jobStore.driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
+      org.quartz.jobStore.isClustered: false
+      org.quartz.jobStore.misfireThreshold: 60000
+      org.quartz.plugin.shutdownhook.class: org.quartz.plugins.management.ShutdownHookPlugin
+      org.quartz.plugin.shutdownhook.cleanShutdown: TRUE
+
+
   mail:
     host: localhost
     port: 1025
@@ -30,21 +45,36 @@ spring:
         writetimeout: 5000
 
 simkuliah:
+  cloud:
+    credentials:
+      access-key: uQBdRu7vVp6nLK3A
+      secret-key: y2I3BMECNI1aOP7JLAn5nU99EfdccOL4
+    s3:
+      url: http://localhost
+      secure: false
+      port: 9000
+      allowed-buckets: profile
+      allowed-content-types: image/jpeg, image/png
+      default-buckets: profile
+      max-file-size: 5242880
+      path-style-access: true
+    enabled: true
+
   cors:
-    allowed-origins: http://localhost:3000,http://127.0.0.1:3000
+    allowed-origins: http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001
   jwt:
     secret-key: 68MgtfdqHq58HejVmW0s/eAg5fLgYzF3gnS2V7PobQvE0SEm2hVJN2JWe5/ljJ18Id8UtkvVvigIVz+W+yQ0aQ==
     jwt-expiration: 86400000
     refresh-expiration: 604800000
   email:
     application-name: simkuliah
-    application-url: http://localhost:8080
+    application-url: http://localhost:8081
     support-email: simkuliah-support@ac.id
     sender-address: noreply@ac.id
   initial-user:
     fullname: admin
     email: admin@gmail.com
-    identifiernumber: 12345678910
+    identifiernumber: 12345678
     password: password123
     phonenumber: 0832403252
   auth:
@@ -52,3 +82,5 @@ simkuliah:
 logging:
   level:
     root: info
+server:
+  port: 8081
