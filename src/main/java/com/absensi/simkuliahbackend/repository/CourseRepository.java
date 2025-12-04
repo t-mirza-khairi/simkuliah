@@ -25,4 +25,6 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
     void softDelete(@Param("id") UUID id);
 
     boolean existsByIdAndDeletedAtNotNull(UUID id);
+
+    long countByDeletedAtIsNull();
 }

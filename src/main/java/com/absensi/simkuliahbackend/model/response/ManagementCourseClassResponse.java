@@ -11,6 +11,8 @@ public record ManagementCourseClassResponse(
     UUID id,
     UUID courseId,
     UUID lecturerId,
+    String lecturerName,
+    String courseName,
     String semester,
     String name,
     LocalDateTime createdAt,

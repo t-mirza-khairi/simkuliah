@@ -1,5 +1,6 @@
 package com.absensi.simkuliahbackend.model.request;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 
@@ -11,6 +12,8 @@ import java.util.UUID;
 public record CreateScheduleRequest(
     @NotNull
     DayOfWeek dayOfWeek,
+    @NotBlank
+    String classroomName,
     @NotNull
     LocalDateTime startTime,
     @NotNull

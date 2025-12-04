@@ -1,4 +1,4 @@
-package com.absensi.simkuliahbackend.controller.management;
+package com.absensi.simkuliahbackend.controller.admin;
 
 import com.absensi.simkuliahbackend.model.request.CreateCourseClassRequest;
 import com.absensi.simkuliahbackend.model.request.UpdateCourseClassRequest;
@@ -30,7 +30,7 @@ import java.util.UUID;
 @RequestMapping("/api/v1/admin/course-class")
 @RequiredArgsConstructor
 @PreAuthorize("hasAnyRole('ADMIN')")
-public class ManagementCourseClassController {
+public class AdminCourseClassController {
 
     private final CourseClassService courseClassService;
 

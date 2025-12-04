@@ -1,4 +1,4 @@
-package com.absensi.simkuliahbackend.controller.management;
+package com.absensi.simkuliahbackend.controller.admin;
 
 import com.absensi.simkuliahbackend.model.request.CreateCourseRequest;
 import com.absensi.simkuliahbackend.model.request.UpdateCourseRequest;
@@ -24,14 +24,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.print.attribute.standard.Media;
 import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/management/course")
+@RequestMapping("/api/v1/admin/course")
 @PreAuthorize("hasAnyRole('ADMIN')")
-public class CourseManagementController {
+public class AdminCourseController {
 
     private final CourseManagementService courseManagementService;
 

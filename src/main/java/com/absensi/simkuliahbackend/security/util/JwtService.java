@@ -42,7 +42,8 @@ public class JwtService {
             .issuedAt(Date.from(now))
             .claims(Map.of(
                 "identifierNumber", user.getIdentifierNumber(),
-                "email", user.getEmail()
+                "email", user.getEmail(),
+                "role", user.getRoles().name()
             ))
             .compact();
     }

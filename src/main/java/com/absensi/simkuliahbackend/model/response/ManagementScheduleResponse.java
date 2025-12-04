@@ -9,14 +9,21 @@ import java.util.UUID;
 @Builder
 public record ManagementScheduleResponse(
     UUID id,
+    String courseCode,
     DayOfWeek dayOfWeek,
+    UUID courseId,
+    UUID courseClassId,
+    String courseName,
+    String courseClassName,
+    String classroomName,
+    String lecturerName,
+    Short credits,
     LocalDateTime startTime,
     LocalDateTime endTime,
     double classroomLocationLat,
     double classroomLocationLon,
     int locationRadiusMeters,
     int lateToleranceMinutes,
-    UUID courseClassId,
     LocalDateTime createdAt,
     LocalDateTime updatedAt
 ) implements Response {

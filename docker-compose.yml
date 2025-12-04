@@ -23,8 +23,25 @@ services:
     networks:
       - backend
 
+  minio:
+    container_name: object-storage
+    image: docker.io/bitnami/minio:2022
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    networks:
+      - backend
+    volumes:
+      - 'minio_data:/data'
+    environment:
+      - MINIO_ROOT_USER=tmirzakhairi
+      - MINIO_ROOT_PASSWORD=tmirzakhairi
+      - MINIO_DEFAULT-BUCKETS=profile
+
+
 volumes:
   postgres_data:
+  minio_data:
 
 networks:
   backend:

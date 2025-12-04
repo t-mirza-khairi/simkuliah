@@ -2,6 +2,8 @@ package com.absensi.simkuliahbackend.model.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -28,7 +30,7 @@ import java.util.UUID;
 @Entity
 @Builder
 @Table(name = "schedules", uniqueConstraints = {
-    @UniqueConstraint(columnNames = {"course_class_id", "dayOfWeek", "startTime", "endTime"})
+    @UniqueConstraint(columnNames = {"course_class_id", "day_of_week", "start_time", "end_time"})
 })
 public class Schedule extends BaseEntity {
 
@@ -37,7 +39,11 @@ public class Schedule extends BaseEntity {
     private UUID id;
 
     @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
     private DayOfWeek dayOfWeek;
+
+    @Column(nullable = false)
+    private String classroomName;
 
     @Column(nullable = false)
     private LocalDateTime startTime;

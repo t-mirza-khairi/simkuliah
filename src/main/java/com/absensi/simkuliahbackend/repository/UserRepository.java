@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.UUID;
@@ -50,4 +51,13 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Query("SELECT CASE WHEN COUNT(u) > 0 THEN true ELSE false END " +
         "FROM User u WHERE u.id = :userId AND u.roles = 'LECTURER'")
     boolean existsByIdAndRolesIsLecturer(@Param("userId") UUID id);
+
+    @Query(
+        """
+        SELECT u.profilePictureUrl FROM User u WHERE u.profilePictureUrl IS NOT NULL
+    """
+    )
+    List<String> findAllProfilePictureUrls();
+
+    long countByRolesAndDeletedAtIsNull(UserRoles role);
 }

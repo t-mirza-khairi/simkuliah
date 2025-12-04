@@ -1,4 +1,4 @@
-package com.absensi.simkuliahbackend.controller.management;
+package com.absensi.simkuliahbackend.controller.admin;
 
 import com.absensi.simkuliahbackend.model.request.ManagementUserRequest;
 import com.absensi.simkuliahbackend.model.request.UpdateUserRequest;
@@ -32,7 +32,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/admin/user")
 @PreAuthorize("hasAnyRole('ADMIN')")
-public class ManagementUserController {
+public class AdminUserController {
 
     private final ManagementUserService managementUserService;
 

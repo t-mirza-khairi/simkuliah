@@ -11,11 +11,12 @@ import java.util.UUID;
 @Builder
 public record ManagementUserResponse(
     UUID id,
-    String fullname,
+    String fullName,
     String email,
     String identifierNumber,
     UserRoles roles,
     BigInteger phoneNumber,
+    String profilePictureUrl,
     boolean isActive,
     LocalDateTime createdAt,
     LocalDateTime updatedAt
