@@ -11,6 +11,7 @@ import java.util.UUID;
 @Builder
 public record StudentSessionResponse(
     UUID sessionId,
+    UUID scheduleId,
     String courseName,
     String courseClassName,
     String lecturerName,

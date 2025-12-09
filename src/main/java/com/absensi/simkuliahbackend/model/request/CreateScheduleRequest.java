@@ -6,6 +6,7 @@ import lombok.Builder;
 
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.UUID;
 
 @Builder
@@ -15,9 +16,9 @@ public record CreateScheduleRequest(
     @NotBlank
     String classroomName,
     @NotNull
-    LocalDateTime startTime,
+    LocalTime startTime,
     @NotNull
-    LocalDateTime endTime,
+    LocalTime endTime,
     @NotNull
     double classroomLocationLat,
     @NotNull

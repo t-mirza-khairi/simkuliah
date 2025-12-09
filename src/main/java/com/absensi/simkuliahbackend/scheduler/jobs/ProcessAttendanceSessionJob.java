@@ -51,7 +51,13 @@ public class ProcessAttendanceSessionJob implements Job {
             openNewSessions(today, now, currentDayOfWeek);
         } catch (Exception e) {
             log.error("Failed opening attendance sessions: {}", e.getMessage(), e);
-            log.error("!!! Exception during openNewSessions: {}", e.getMessage(), e); // Tambahkan 'e' di akhir
+            log.error("!!! Exception during openNewSessions: {}", e.getMessage(), e);
+        }
+
+        try {
+            openPendingSessions(today, now);
+        } catch (Exception e){
+            log.error("Failed activating pending sessions: {}", e.getMessage(), e);
         }
 
         try {
@@ -69,7 +75,7 @@ public class ProcessAttendanceSessionJob implements Job {
 
         todaySchedules.stream()
             .forEach(schedule -> {
-                var scheduleTime = schedule.getStartTime().toLocalTime();
+                var scheduleTime = schedule.getStartTime();
 
                 var startTime = scheduleTime.atDate(today);
                 var openTimeThreshold = startTime.minus(OPEN_WINDOW_MINUTES, ChronoUnit.MINUTES);
@@ -86,7 +92,7 @@ public class ProcessAttendanceSessionJob implements Job {
                             .sessionDate(today)
                             .status(SessionStatus.OPEN)
                             .openedAt(startTime)
-                            .closedAt(schedule.getEndTime().toLocalTime().atDate(today))
+                            .closedAt(schedule.getEndTime().atDate(today))
                             .build();
                         attendanceSessionRepository.save(newSession);
                         log.info("Successfully created session ID {}", newSession.getId());
@@ -98,18 +104,39 @@ public class ProcessAttendanceSessionJob implements Job {
             });
     }
 
+    private void openPendingSessions(LocalDate today, LocalDateTime now){
+        log.debug("Checking for PENDING (CLOSE) sessions to open at {}", now);
+
+        var closedSessions = attendanceSessionRepository.findByStatus(SessionStatus.CLOSE);
+
+        closedSessions.stream()
+            .filter(session -> {
+                var isToday = session.getSessionDate().equals(today);
+                var isTimeDesignated = now.isAfter(session.getOpenedAt()) || now.isEqual(session.getOpenedAt());
+                var isNotExpired = now.isBefore(session.getClosedAt());
+                return isToday && isTimeDesignated && isNotExpired;
+            })
+            .forEach(session -> {
+                log.info("Activating pending session ID {}. Time is within range ({} - {})",
+                    session.getId(), session.getOpenedAt(), session.getClosedAt());
+
+                session.setStatus(SessionStatus.OPEN);
+                attendanceSessionRepository.save(session);
+            });
+    }
+
     private void closeExpiredSessions(LocalDate today, LocalDateTime now) {
         log.debug("Checking for OPEN sessions to close at {}", now);
         var openSessions = attendanceSessionRepository.findByStatus(SessionStatus.OPEN);
 
         openSessions.stream()
             .filter(session -> {
-                var endTime = session.getSchedule().getEndTime().toLocalTime().atDate(today);
+                var endTime = session.getSchedule().getEndTime().atDate(today);
                 return now.isAfter(endTime) && !session.getSessionDate().isAfter(today);
             })
             .forEach(session -> {
                 log.info("Closing session ID {} as current time {} is after end time {}",
-                    session.getId(), now, session.getSchedule().getId(), session.getSchedule().getEndTime().toLocalTime().atDate(today));
+                    session.getId(), now, session.getSchedule().getId(), session.getSchedule().getEndTime().atDate(today));
 
                 session.setStatus(SessionStatus.CLOSE);
                 var closedSession = attendanceSessionRepository.save(session);

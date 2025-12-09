@@ -33,7 +33,9 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, UUID> {
 
     Page<Enrollment> findByCourseClass(CourseClass courseClass, Pageable pageable);
 
-    List<Enrollment> findByStudentId(UUID userId);
+    boolean existsByStudentIdAndCourseClassId(UUID studentId, UUID courseClassId);
 
     List<Enrollment> findByCourseClassId(UUID courseClassId);
+
+    List<Enrollment> findByStudentId(UUID id);
 }

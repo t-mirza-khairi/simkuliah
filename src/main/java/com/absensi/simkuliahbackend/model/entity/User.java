@@ -99,6 +99,11 @@ public class User extends BaseEntity implements UserDetails {
     }
 
     @Override
+    public boolean isEnabled() {
+        return this.isActive;
+    }
+
+    @Override
     public String getPassword() {
         return this.password;
     }

@@ -2,6 +2,7 @@ package com.absensi.simkuliahbackend.repository;
 
 import com.absensi.simkuliahbackend.model.entity.User;
 import com.absensi.simkuliahbackend.model.enums.UserRoles;
+import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.data.domain.Page;
@@ -60,4 +61,9 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     List<String> findAllProfilePictureUrls();
 
     long countByRolesAndDeletedAtIsNull(UserRoles role);
+
+    @Modifying
+    @Transactional
+    @Query("UPDATE User u SET u.activationToken = NULL, u.activationTokenExpiresAt = NULL WHERE u.id = :userId")
+    void removeActivationToken(@Param("userId") UUID userId);
 }

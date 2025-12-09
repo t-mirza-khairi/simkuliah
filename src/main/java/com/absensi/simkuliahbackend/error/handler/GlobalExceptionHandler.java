@@ -6,6 +6,7 @@ import com.absensi.simkuliahbackend.error.exception.ApiException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -19,6 +20,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleApiException(ApiException ex, HttpServletRequest request){
         log.error("ApiException: {}", ex.getMessage());
         return buildResponse(ex.getErrorCode(), ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(DisabledException.class)
+    public ResponseEntity<ErrorResponse> handleDisabledException(DisabledException ex, HttpServletRequest request){
+        return buildResponse(ErrorCode.AUTH_INVALID_ACTIVATION_TOKEN, "Akun anda belum aktivasi. Silahkan cek email atau resend otp.", request);
     }
 
     private ResponseEntity<ErrorResponse> buildResponse(ErrorCode errorCode, String message, HttpServletRequest request){

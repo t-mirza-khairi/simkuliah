@@ -1,11 +1,13 @@
-    package com.absensi.simkuliahbackend.controller.lecturer;
+package com.absensi.simkuliahbackend.controller.lecturer;
 
 import com.absensi.simkuliahbackend.model.entity.User;
 import com.absensi.simkuliahbackend.model.request.UpdateAttendanceStatusRequest;
 import com.absensi.simkuliahbackend.model.request.updateLateToleranceRequest;
 import com.absensi.simkuliahbackend.model.response.ApiResponse;
+import com.absensi.simkuliahbackend.model.response.LecturerCourseClassResponse;
 import com.absensi.simkuliahbackend.model.response.LecturerResponse;
 import com.absensi.simkuliahbackend.model.response.LecturerScheduleSummaryResponse;
+import com.absensi.simkuliahbackend.model.response.LecturerSessionResponse;
 import com.absensi.simkuliahbackend.model.response.ManagementScheduleResponse;
 import com.absensi.simkuliahbackend.model.response.PagedResponse;
 import com.absensi.simkuliahbackend.service.LecturerService;
@@ -24,7 +26,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.print.attribute.standard.Media;
 import java.util.UUID;
 
 @RestController
@@ -43,10 +44,19 @@ public class LecturerController {
         @PageableDefault(sort = "checkInTime", direction = Sort.Direction.DESC) Pageable pageable,
         @PathVariable("sessionId") UUID sessionId,
         @AuthenticationPrincipal User user
-        ) {
+    ) {
         return ResponseEntity.ok(lecturerService.getAttendanceBySession(pageable, sessionId, user));
     }
 
+    @GetMapping(
+        path = "/sessions/{courseClassId}"
+    )
+    public ResponseEntity<PagedResponse<LecturerSessionResponse>> getAllSessions(
+        @PathVariable UUID courseClassId,
+        @PageableDefault(sort = "sessionDate", direction = Sort.Direction.ASC) Pageable pageable
+    ) {
+        return ResponseEntity.ok(lecturerService.getAllSessions(courseClassId, pageable));
+    }
 
     @PutMapping(
         path = "/attendance-records/{recordId}/status",
@@ -83,5 +93,15 @@ public class LecturerController {
         @AuthenticationPrincipal User user
     ) {
         return ResponseEntity.ok(lecturerService.updateLateTolerance(scheduleId, request, user));
+    }
+
+    @GetMapping(
+        path = "/course-class"
+    )
+    public ResponseEntity<PagedResponse<LecturerCourseClassResponse>> getCourseClassByLecturer(
+        @PageableDefault(sort = "name", direction = Sort.Direction.ASC) Pageable pageable,
+        @AuthenticationPrincipal User user
+    ) {
+        return ResponseEntity.ok(lecturerService.getCourseClassByLecturer(pageable, user));
     }
 }

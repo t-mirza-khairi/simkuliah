@@ -106,9 +106,9 @@ public class CourseManagementService {
             course.setDeletedAt(null);
         }
 
-        updateIfPresent(request.courseName(), course::setName);
-        updateIfNotNull(request.credits(), course::setCredits);
-        updateIfPresent(request.description(), course::setDescription);
+        course.setName(request.courseName());
+        course.setCredits(request.credits());
+        course.setDescription(request.description());
 
         var savedCourse = courseRepository.save(course);
 
@@ -132,16 +132,5 @@ public class CourseManagementService {
             .orElseThrow(() -> new ApiException(ErrorCode.COURSE_NOT_FOUND));
 
         courseRepository.softDelete(course.getId());
-    }
-
-
-    private void updateIfPresent(String value, Consumer<String> setter) {
-        if(value != null && !value.trim().isEmpty()) {
-            setter.accept(value);
-        }
-    }
-
-    private <T> void updateIfNotNull(T value,  Consumer<T> setter) {
-        Optional.ofNullable(value).ifPresent(setter);
     }
 }

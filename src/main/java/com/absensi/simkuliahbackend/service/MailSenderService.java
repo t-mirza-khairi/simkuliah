@@ -43,7 +43,7 @@ public class MailSenderService {
     }
 
     @Async("asyncTaskExecutor")
-    public void sendUserVerification(String recipientEmail, String verificationToken, LocalDateTime tokenExpiredAt) throws MessagingException, UnsupportedEncodingException {
+    public void sendUserVerification(String recipientEmail, String verificationToken, LocalDateTime tokenExpiredAt, String fullName) throws MessagingException, UnsupportedEncodingException {
         var verificationUrl = emailConfig.applicationUrl() + "/api/v1/auth/activation?token=" + verificationToken;
 
         var verificationRequest = EmailRequest.builder()
@@ -52,7 +52,8 @@ public class MailSenderService {
             .subject(EmailSubject.USER_VERIFICATION)
             .variables(Map.of(
                 "verificationUrl", verificationUrl,
-                "expiredAt", tokenExpiredAt
+                "expiredAt", tokenExpiredAt,
+                "namaUser", fullName
             ))
             .build();
         sendTemplatedEmail(verificationRequest);

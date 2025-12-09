@@ -7,6 +7,7 @@ import com.absensi.simkuliahbackend.model.entity.User;
 import com.absensi.simkuliahbackend.model.request.ChangePasswordRequest;
 import com.absensi.simkuliahbackend.model.request.LoginRequest;
 import com.absensi.simkuliahbackend.model.request.RefreshTokenRequest;
+import com.absensi.simkuliahbackend.model.request.ResendActivationTokenRequest;
 import com.absensi.simkuliahbackend.model.request.ResetPasswordRequest;
 import com.absensi.simkuliahbackend.model.request.VerifyOtpRequest;
 import com.absensi.simkuliahbackend.model.response.ApiResponse;
@@ -19,6 +20,7 @@ import com.absensi.simkuliahbackend.service.factory.RefreshTokenFactory;
 import com.absensi.simkuliahbackend.service.util.SecureUtil;
 import com.absensi.simkuliahbackend.service.validator.RefreshTokenValidator;
 import jakarta.mail.MessagingException;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -32,6 +34,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.UnsupportedEncodingException;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -125,5 +128,26 @@ public class AuthService {
             .toUriString();
 
         return new RedirectView(targetUrl);
+    }
+
+    @Transactional
+    public void resendActivationToken(@Valid ResendActivationTokenRequest request) throws MessagingException, UnsupportedEncodingException {
+        var user = userRepository.findByEmail(request.email())
+            .orElseThrow(() -> new ApiException(ErrorCode.AUTH_USER_NOT_FOUND));
+
+        if(user.isEnabled()){
+            throw new ApiException(ErrorCode.AUTH_USER_ALREADY_ACTIVATED);
+        }
+
+
+        var activationToken = UUID.randomUUID().toString();
+        var activationTokenExpirationAt = LocalDateTime.now().plusMinutes(15);
+
+        user.setActivationToken(activationToken);
+        user.setActivationTokenExpiresAt(activationTokenExpirationAt);
+
+        userRepository.save(user);
+
+        mailSenderService.sendUserVerification(user.getEmail(), activationToken, activationTokenExpirationAt, user.getFullName());
     }
 }

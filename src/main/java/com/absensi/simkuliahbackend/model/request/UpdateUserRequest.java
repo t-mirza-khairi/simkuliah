@@ -8,6 +8,7 @@ import java.math.BigInteger;
 @Builder
 public record UpdateUserRequest(
     String fullName,
-    String identifierNumber
+    String identifierNumber,
+    BigInteger phoneNumber
 ) implements Request {
 }

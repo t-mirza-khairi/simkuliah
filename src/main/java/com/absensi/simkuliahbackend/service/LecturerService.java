@@ -8,12 +8,13 @@ import com.absensi.simkuliahbackend.model.entity.AttendanceSession;
 import com.absensi.simkuliahbackend.model.entity.Enrollment;
 import com.absensi.simkuliahbackend.model.entity.User;
 import com.absensi.simkuliahbackend.model.enums.AttendanceStatus;
-import com.absensi.simkuliahbackend.model.enums.UserRoles;
 import com.absensi.simkuliahbackend.model.request.UpdateAttendanceStatusRequest;
 import com.absensi.simkuliahbackend.model.request.updateLateToleranceRequest;
 import com.absensi.simkuliahbackend.model.response.ApiResponse;
+import com.absensi.simkuliahbackend.model.response.LecturerCourseClassResponse;
 import com.absensi.simkuliahbackend.model.response.LecturerResponse;
 import com.absensi.simkuliahbackend.model.response.LecturerScheduleSummaryResponse;
+import com.absensi.simkuliahbackend.model.response.LecturerSessionResponse;
 import com.absensi.simkuliahbackend.model.response.ManagementScheduleResponse;
 import com.absensi.simkuliahbackend.model.response.PagedResponse;
 import com.absensi.simkuliahbackend.model.response.StudentAttendanceSummary;
@@ -59,8 +60,10 @@ public class LecturerService {
 
         var content = attendances.stream()
             .map(attendance -> LecturerResponse.builder()
+                .id(attendance.getId())
                 .attendanceStatus(attendance.getAttendanceStatus())
                 .studentId(attendance.getUser().getId())
+                .studentName(attendance.getUser().getFullName())
                 .checkInLon(attendance.getCheckInLon())
                 .checkInLat(attendance.getCheckInLat())
                 .checkInTime(attendance.getCheckInTime())
@@ -85,18 +88,18 @@ public class LecturerService {
         var lecturerId = record.getAttendanceSession()
             .getSchedule().getCourseClass().getLecturer().getId();
 
-        if(!user.getId().equals(lecturerId)) {
+        if (!user.getId().equals(lecturerId)) {
             throw new ApiException(ErrorCode.USER_IS_NOT_LECTURER);
         }
 
-        var status = request.newStatus();
+        var oldStatus = record.getAttendanceStatus();
 
-        if (status == AttendanceStatus.LATE || status == AttendanceStatus.PRESENT){
+        if(oldStatus == AttendanceStatus.PRESENT || oldStatus == AttendanceStatus.LATE){
             throw new ApiException(ErrorCode.INVALID_OVERRIDE_STATUS);
         }
 
         var attendanceRecordLog = AttendanceRecordLog.builder()
-            .newStatus(status)
+            .newStatus(request.newStatus())
             .oldStatus(record.getAttendanceStatus())
             .reason(request.reason())
             .user(user)
@@ -119,7 +122,7 @@ public class LecturerService {
         var schedule = scheduleRepository.findById(scheduleId)
             .orElseThrow(() -> new ApiException(ErrorCode.SCHEDULE_NOT_FOUND));
 
-        if(!user.getId().equals(schedule.getCourseClass().getLecturer().getId())){
+        if (!user.getId().equals(schedule.getCourseClass().getLecturer().getId())) {
             throw new ApiException(ErrorCode.USER_IS_NOT_LECTURER);
         }
 
@@ -128,7 +131,7 @@ public class LecturerService {
         var sessions = attendanceSessionRepository.findByScheduleId(scheduleId);
         var totalMeetings = sessions.size();
 
-        if(totalMeetings == 0) {
+        if (totalMeetings == 0) {
             return LecturerScheduleSummaryResponse.builder()
                 .courseClassName(courseClass.getName())
                 .scheduleId(scheduleId)
@@ -216,6 +219,65 @@ public class LecturerService {
                 .createdAt(savedSchedule.getCreatedAt())
                 .updatedAt(savedSchedule.getUpdatedAt())
                 .build())
+            .build();
+    }
+
+    public PagedResponse<LecturerCourseClassResponse> getCourseClassByLecturer(Pageable pageable, User user) {
+        var courseClasses = courseClassRepository.findByLecturer(user, pageable);
+
+        var content = courseClasses.stream()
+            .map(cc -> LecturerCourseClassResponse.builder()
+                .courseId(cc.getCourse().getId())
+                .courseClassId(cc.getId())
+                .courseName(cc.getCourse().getName())
+                .name(cc.getName())
+                .credits(cc.getCourse().getCredits())
+                .lecturerName(cc.getLecturer().getFullName())
+                .lecturerId(cc.getLecturer().getId())
+                .createdAt(cc.getCreatedAt())
+                .updatedAt(cc.getUpdatedAt())
+                .build()
+            ).toList();
+
+        return PagedResponse.<LecturerCourseClassResponse>builder()
+            .content(content)
+            .size(content.size())
+            .totalElements(content.size())
+            .last(courseClasses.isLast())
+            .totalPages(courseClasses.getTotalPages())
+            .page(courseClasses.getNumber())
+            .build();
+    }
+
+    public PagedResponse<LecturerSessionResponse> getAllSessions(UUID courseClassId, Pageable pageable) {
+        var sessions = attendanceSessionRepository.findAllSessionsWithRecordsByCourseClassId(courseClassId, pageable);
+
+        var content = sessions.stream()
+            .map(session -> LecturerSessionResponse.builder()
+                .sessionId(session.getId())
+                .scheduleId(session.getSchedule().getId())
+                .courseName(session.getSchedule().getCourseClass().getCourse().getName())
+                .courseClassName(session.getSchedule().getCourseClass().getName())
+                .lecturerName(session.getSchedule().getCourseClass().getLecturer().getFullName())
+                .openedAt(session.getOpenedAt())
+                .closedAt(session.getClosedAt())
+                .sessionDate(session.getSessionDate())
+                .classroomLocationLat(session.getSchedule().getClassroomLocationLat())
+                .classroomLocationLon(session.getSchedule().getClassroomLocationLon())
+                .lateToleranceMinutes(session.getSchedule().getLateToleranceMinutes())
+                .locationRadiusMeters(session.getSchedule().getLocationRadiusMeters())
+                .createdAt(session.getCreatedAt())
+                .updatedAt(session.getUpdatedAt())
+                .build()
+            ).toList();
+
+        return PagedResponse.<LecturerSessionResponse>builder()
+            .content(content)
+            .size(content.size())
+            .totalElements(content.size())
+            .last(sessions.isLast())
+            .totalPages(sessions.getTotalPages())
+            .page(sessions.getNumber())
             .build();
     }
 }

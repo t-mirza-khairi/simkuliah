@@ -8,10 +8,12 @@ import java.util.UUID;
 
 @Builder
 public record LecturerResponse(
+    UUID id,
     AttendanceStatus attendanceStatus,
     LocalDateTime checkInTime,
     double checkInLat,
     double checkInLon,
-    UUID studentId
+    UUID studentId,
+    String studentName
 ) implements Response {
 }

@@ -54,7 +54,7 @@ public class ManagementUserService {
 
         var savedUser = userRepository.save(user);
 
-        mailSenderService.sendUserVerification(savedUser.getEmail(), savedUser.getActivationToken(), savedUser.getActivationTokenExpiresAt());
+        mailSenderService.sendUserVerification(savedUser.getEmail(), savedUser.getActivationToken(), savedUser.getActivationTokenExpiresAt(), user.getFullName());
 
         return ApiResponse.<ManagementUserResponse>builder()
             .message("User created successfully. Please check your email for activation")
@@ -114,8 +114,9 @@ public class ManagementUserService {
             throw new ApiException(ErrorCode.USER_ALREADY_EXISTS);
         }
 
-        updateIfPresent(request.fullName(), user::setFullName);
-        updateIfPresent(request.identifierNumber(), user::setIdentifierNumber);
+        user.setFullName(request.fullName());
+        user.setIdentifierNumber(request.identifierNumber());
+        user.setPhoneNumber(request.phoneNumber());
         userRepository.save(user);
 
         return ApiResponse.<ManagementUserResponse>builder()
@@ -167,15 +168,5 @@ public class ManagementUserService {
         return ApiResponse.builder()
             .message("User deleted successfully")
             .build();
-    }
-
-    private void updateIfPresent(String value, Consumer<String> setter) {
-        if(value != null && !value.trim().isEmpty()) {
-            setter.accept(value);
-        }
-    }
-
-    private <T> void updateIfNotNull(T value,  Consumer<T> setter) {
-        Optional.ofNullable(value).ifPresent(setter);
     }
 }

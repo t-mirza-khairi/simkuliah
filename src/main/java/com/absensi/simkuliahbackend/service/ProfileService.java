@@ -30,6 +30,7 @@ public class ProfileService {
                 .email(user.getEmail())
                 .phoneNumber(user.getPhoneNumber())
                 .roles(user.getRoles())
+                .profilePictureUrl(user.getProfilePictureUrl())
                 .build())
             .build();
     }

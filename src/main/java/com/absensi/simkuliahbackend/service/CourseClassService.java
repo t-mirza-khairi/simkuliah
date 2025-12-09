@@ -119,9 +119,9 @@ public class CourseClassService {
         var lecturer = userRepository.findByIdAndDeletedAtIsNull(request.lecturerId())
                 .orElse(null);
 
-        updateIfPresent(request.name(), courseClass::setName);
-        updateIfPresent(request.semester(), courseClass::setSemester);
-        updateIfNotNull(lecturer, courseClass::setLecturer);
+        courseClass.setName(request.name());
+        courseClass.setSemester(request.semester());
+        courseClass.setLecturer(lecturer);
 
         var savedCourseClass = courseClassRepository.save(courseClass);
 
@@ -138,16 +138,6 @@ public class CourseClassService {
                 .updatedAt(savedCourseClass.getUpdatedAt())
                 .build())
             .build();
-    }
-
-    private void updateIfPresent(String value, Consumer<String> setter) {
-        if(value != null && !value.trim().isEmpty()) {
-            setter.accept(value);
-        }
-    }
-
-    private <T> void updateIfNotNull(T value,  Consumer<T> setter) {
-        Optional.ofNullable(value).ifPresent(setter);
     }
 
     @Transactional

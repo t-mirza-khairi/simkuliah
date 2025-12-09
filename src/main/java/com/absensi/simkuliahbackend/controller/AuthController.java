@@ -3,6 +3,7 @@ package com.absensi.simkuliahbackend.controller;
 import com.absensi.simkuliahbackend.model.request.ChangePasswordRequest;
 import com.absensi.simkuliahbackend.model.request.LoginRequest;
 import com.absensi.simkuliahbackend.model.request.RefreshTokenRequest;
+import com.absensi.simkuliahbackend.model.request.ResendActivationTokenRequest;
 import com.absensi.simkuliahbackend.model.request.ResetPasswordRequest;
 import com.absensi.simkuliahbackend.model.request.VerifyOtpRequest;
 import com.absensi.simkuliahbackend.model.response.ApiResponse;
@@ -74,6 +75,14 @@ public class AuthController {
     @PostMapping("/reset-password")
     public ResponseEntity<Void> resetPassword(@RequestBody @Valid ResetPasswordRequest request) {
         changePasswordService.resetPassword(request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/resend-token")
+    public ResponseEntity<Void> resendActivationToken(
+        @RequestBody @Valid ResendActivationTokenRequest request
+    ) throws MessagingException, UnsupportedEncodingException {
+        authService.resendActivationToken(request);
         return ResponseEntity.noContent().build();
     }
 }

@@ -4,6 +4,7 @@ import lombok.Builder;
 
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.UUID;
 
 @Builder
@@ -18,8 +19,8 @@ public record ManagementScheduleResponse(
     String classroomName,
     String lecturerName,
     Short credits,
-    LocalDateTime startTime,
-    LocalDateTime endTime,
+    LocalTime startTime,
+    LocalTime endTime,
     double classroomLocationLat,
     double classroomLocationLon,
     int locationRadiusMeters,

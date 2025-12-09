@@ -7,6 +7,7 @@ import com.absensi.simkuliahbackend.model.response.AttendanceResponse;
 import com.absensi.simkuliahbackend.model.response.AttendanceSummaryResponse;
 import com.absensi.simkuliahbackend.model.response.PagedResponse;
 import com.absensi.simkuliahbackend.model.response.StudentRecordResponse;
+import com.absensi.simkuliahbackend.model.response.StudentScheduleResponse;
 import com.absensi.simkuliahbackend.model.response.StudentSessionResponse;
 import com.absensi.simkuliahbackend.service.StudentService;
 import jakarta.validation.Valid;
@@ -56,6 +57,8 @@ public class StudentController {
         return ResponseEntity.ok(studentService.attendance(request, user));
     }
 
+    // TODO cari penyebab kenapa saat di hit res.status 200 tapi tidak ada data
+
     @GetMapping(
         path = "/student/attendances/history"
     )
@@ -74,5 +77,15 @@ public class StudentController {
         @AuthenticationPrincipal User user
     ) {
         return ResponseEntity.ok(studentService.getAttendanceSummary(user));
+    }
+
+    @GetMapping(
+        path = "/student/schedules"
+    )
+    public ResponseEntity<PagedResponse<StudentScheduleResponse>> getStudentSchedule(
+        @PageableDefault(sort = "dayOfWeek", direction = Sort.Direction.ASC) Pageable pageable,
+        @AuthenticationPrincipal User user
+    ){
+        return ResponseEntity.ok(studentService.getStudentSchedule(pageable, user));
     }
 }

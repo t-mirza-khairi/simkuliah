@@ -14,6 +14,7 @@ import com.absensi.simkuliahbackend.model.response.AttendanceResponse;
 import com.absensi.simkuliahbackend.model.response.AttendanceSummaryResponse;
 import com.absensi.simkuliahbackend.model.response.PagedResponse;
 import com.absensi.simkuliahbackend.model.response.StudentRecordResponse;
+import com.absensi.simkuliahbackend.model.response.StudentScheduleResponse;
 import com.absensi.simkuliahbackend.model.response.StudentSessionResponse;
 import com.absensi.simkuliahbackend.repository.AttendanceRecordRepository;
 import com.absensi.simkuliahbackend.repository.AttendanceSessionRepository;
@@ -28,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.temporal.ChronoField;
 import java.util.List;
 import java.util.UUID;
@@ -62,6 +64,7 @@ public class StudentService {
 
                 return StudentSessionResponse.builder()
                     .sessionId(session.getId())
+                    .scheduleId(session.getSchedule().getId())
                     .status(status)
                     .openedAt(session.getOpenedAt())
                     .closedAt(session.getClosedAt())
@@ -96,14 +99,9 @@ public class StudentService {
 
         var targetCourseClass = session.getSchedule().getCourseClass().getId();
 
-        var userEnrollments = enrollmentRepository.findByStudentId(user.getId());
+        var isEnrolled = enrollmentRepository.existsByStudentIdAndCourseClassId(user.getId(), targetCourseClass);
 
-        // Validation Enrollment user
-        var enrollment = userEnrollments.stream()
-            .filter(e -> e.getCourseClass().getId().equals(targetCourseClass))
-            .findFirst();
-
-        if (enrollment.isEmpty()) {
+        if (!isEnrolled) {
             throw new ApiException(ErrorCode.USER_NOT_ENROLLED_COURSE);
         }
 
@@ -158,6 +156,8 @@ public class StudentService {
         var content = attendanceRecords.stream()
             .map(record -> StudentRecordResponse.builder()
                 .sessionId(record.getId())
+                .scheduleId(record.getAttendanceSession().getSchedule().getId())
+                .scheduleId(record.getAttendanceSession().getSchedule().getId())
                 .courseClassName(record.getAttendanceSession().getSchedule().getCourseClass().getName())
                 .courseName(record.getAttendanceSession().getSchedule().getCourseClass().getCourse().getName())
                 .openedAt(record.getAttendanceSession().getOpenedAt())
@@ -230,6 +230,35 @@ public class StudentService {
             .last(true)
             .totalPages(1)
             .page(0)
+            .build();
+    }
+
+    public PagedResponse<StudentScheduleResponse> getStudentSchedule(Pageable pageable, User user) {
+        var studentSchedule = scheduleRepository.findByUsers(user, pageable);
+
+        var content = studentSchedule.stream()
+            .map(schedule -> StudentScheduleResponse.builder()
+                .courseId(schedule.getCourseClass().getCourse().getId())
+                .courseClassId(schedule.getCourseClass().getId())
+                .scheduleId(schedule.getId())
+                .courseCode(schedule.getCourseClass().getCourse().getCourseCode())
+                .courseName(schedule.getCourseClass().getCourse().getName())
+                .credits(schedule.getCourseClass().getCourse().getCredits())
+                .courseClassName(schedule.getCourseClass().getName())
+                .lecturerName(schedule.getCourseClass().getLecturer().getFullName())
+                .startTime(schedule.getStartTime())
+                .endTime(schedule.getEndTime())
+                .classroomName(schedule.getClassroomName())
+                .build()
+            ).toList();
+
+        return PagedResponse.<StudentScheduleResponse>builder()
+            .content(content)
+            .page(pageable.getPageNumber())
+            .size(pageable.getPageSize())
+            .totalElements(studentSchedule.getTotalElements())
+            .last(studentSchedule.isLast())
+            .totalPages(studentSchedule.getTotalPages())
             .build();
     }
 }

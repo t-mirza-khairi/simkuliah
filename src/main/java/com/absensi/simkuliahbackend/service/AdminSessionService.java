@@ -73,6 +73,7 @@ public class AdminSessionService {
                 .id(session.getId())
                 .scheduleId(session.getSchedule().getId())
                 .courseName(session.getSchedule().getCourseClass().getCourse().getName())
+                .status(session.getStatus())
                 .sessionDate(session.getSessionDate())
                 .openedAt(session.getOpenedAt())
                 .closedAt(session.getClosedAt())

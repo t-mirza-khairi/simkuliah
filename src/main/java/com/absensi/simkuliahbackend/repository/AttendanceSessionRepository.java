@@ -45,4 +45,14 @@ public interface AttendanceSessionRepository extends JpaRepository<AttendanceSes
     List<AttendanceSession> findByStatus(SessionStatus sessionStatus);
 
     Page<AttendanceSession> findBySessionDate(LocalDate now, Pageable pageable);
+
+    @Query("""
+        SELECT DISTINCT s 
+        FROM AttendanceSession s 
+        LEFT JOIN FETCH s.attendanceRecords ar
+        JOIN s.schedule sch
+        WHERE sch.courseClass.id = :courseClassId
+        ORDER BY s.sessionDate DESC, s.openedAt DESC
+    """)
+    Page<AttendanceSession> findAllSessionsWithRecordsByCourseClassId(@Param("courseClassId") UUID courseClassId, Pageable pageable);
 }

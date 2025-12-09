@@ -6,15 +6,16 @@ import lombok.Builder;
 
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 @Builder
 public record UpdateScheduleRequest(
     @NotNull
     DayOfWeek dayOfWeek,
     @NotNull
-    LocalDateTime startTime,
+    LocalTime startTime,
     @NotNull
-    LocalDateTime endTime,
+    LocalTime endTime,
     @NotNull
     double classroomLocationLat,
     @NotNull
